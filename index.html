@@ -18,6 +18,431 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{margin:0 0 .8em}a{color:inherit}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}code{overflow-wrap:anywhere}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{color:var(--soft);max-width:68ch}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:12px max(5vw,16px)}
+.brand{font-family:"Black Han Sans",sans-serif;font-size:20px;text-decoration:none;margin-right:auto}
+.nav nav{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px}
+.nav nav a{text-decoration:none;color:var(--soft);padding:6px 0}
+.nav nav a:hover{color:var(--ink)}
+</style>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#top">Tintale <span style="color:var(--soft);font-family:'Noto Sans KR';font-size:15px">· 장태우</span></a>
+  <nav aria-label="섹션">
+    <a href="#role">담당</a><a href="#work">구현</a><a href="#trouble">문제 해결</a><a href="#log">개발 일지</a><a href="#team">협업</a>
+  </nav>
+</div></header>
+
+<style>
+.hero{padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(40px,6vw,72px)}
+.hero h1 small{display:block;font-family:"Noto Sans KR";font-weight:700;font-size:clamp(18px,2vw,22px);color:var(--soft);margin-top:12px;letter-spacing:0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0}
+.facts div{border-top:2px solid var(--ink);padding-top:8px}
+.facts dt{font-size:13px;color:var(--soft)}.facts dd{margin:0;font-weight:700}
+.scene{margin-top:clamp(24px,3vw,40px);position:relative;height:clamp(220px,32vw,400px);border-radius:14px 14px 0 0;overflow:hidden;background:var(--grey3)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene path,.scene circle,.scene rect,.scene polygon{transition:fill .9s ease}
+@media(max-width:760px){.hero .top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band hero" id="top"><div class="wrap">
+  <div class="top">
+    <h1>색을 되찾는 2인 협동 RPG, Tintale<small>네트워크 · 게임모드 담당 장태우의 개발 기록</small></h1>
+    <dl class="facts">
+      <div><dt>엔진</dt><dd>Unreal Engine 5.8</dd></div>
+      <div><dt>언어</dt><dd>C++ · 블루프린트</dd></div>
+      <div><dt>팀 · 기간</dt><dd>9인 · 약 8주</dd></div>
+      <div><dt>네트워크</dt><dd>리슨 서버 · Steam</dd></div>
+    </dl>
+  </div>
+  <div class="scene" aria-label="색을 잃은 초원, 설원, 사막 풍경. 복구된 지역만 색이 있다">
+    <svg id="land" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"></svg>
+  </div>
+</div></section>
+
+<style>
+.demo{padding-top:0}
+.demo .box{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 36px}
+.demo h3{margin-bottom:8px}
+.regions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.rbtn{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.rbtn i{width:14px;height:14px;border-radius:50%;background:var(--grey)}
+.rbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ghost{min-height:44px;padding:8px 14px;border:0;background:none;color:var(--soft);text-decoration:underline}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scr{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.scr b{font-size:14px}
+.dots{display:flex;gap:8px;margin:10px 0 6px}
+.dots span{flex:1;height:34px;border-radius:6px;background:var(--grey);transition:background .6s ease;font-size:12px;display:grid;place-items:center;color:var(--ink)}
+.netlog{list-style:none;margin:12px 0 0;padding:0;font-family:"JetBrains Mono",monospace;font-size:13px;min-height:7.5em}
+.netlog li{padding:3px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px}
+.netlog li em{font-style:normal;color:var(--soft);flex:none;width:4.5em}
+@media(max-width:760px){.demo .box{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band demo"><div class="wrap"><div class="box">
+  <div>
+    <h3>직접 눌러보는 핵심 흐름</h3>
+    <p class="lead">게스트가 지역 복구를 요청하면 서버(호스트)가 한 번만 확정하고, 그 결과가 두 화면에 모두 반영됩니다. 실제로 구현한 <code>ATTGameState</code>의 동작을 그대로 옮긴 데모입니다.</p>
+    <div class="regions" id="rbtns"></div>
+    <button class="ghost" id="reset" type="button">처음 상태로</button>
+  </div>
+  <div>
+    <div class="screens">
+      <div class="scr"><b>호스트 화면 (서버)</b><div class="dots" id="hostDots"></div></div>
+      <div class="scr"><b>게스트 화면 (클라이언트)</b><div class="dots" id="guestDots"></div></div>
+    </div>
+    <ol class="netlog" id="netlog" aria-live="polite"></ol>
+  </div>
+</div></div></section>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px}
+.loop{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+.loop li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.loop li::before{counter-increment:s;content:counter(s);font-family:"Black Han Sans";font-size:26px;line-height:1;color:var(--soft)}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap about">
+  <div>
+    <h2>어떤 게임인가</h2>
+    <p class="lead" style="margin-top:14px">색을 잃은 지역은 시간이 멈춥니다. 두 플레이어는 붓과 팔레트를 들고 지역 보스를 쓰러뜨려 색과 시간을 되찾습니다. 팔레트는 10색이고, 색을 모을 때마다 쓸 수 있는 스킬이 하나씩 늘어납니다. 적의 보색으로 공격하면 피해가 두 배가 됩니다.</p>
+    <p class="lead">PC용 3D 온라인 협동 어드벤처 RPG이며, 한 명이 호스트가 되는 리슨 서버 방식으로 2인이 함께 플레이합니다. Steam 출시를 목표로 개발하고 있습니다.</p>
+  </div>
+  <ol class="loop">
+    <li><div><b>회색 초원에서 시작</b><br><span style="color:var(--soft)">탐색 퀘스트로 기본 조작을 익힌다</span></div></li>
+    <li><div><b>던전 보스를 처치하고 팔레트 획득</b><br><span style="color:var(--soft)">지역과 마을에 색과 시간이 돌아온다</span></div></li>
+    <li><div><b>설원과 사막을 원하는 순서로 복구</b><br><span style="color:var(--soft)">지역마다 메인 1색, 서브 2색을 얻는다</span></div></li>
+    <li><div><b>무채색 고갯길 너머 최종 보스</b><br><span style="color:var(--soft)">패턴마다 색이 바뀌는 보스를 보색으로 공략</span></div></li>
+  </ol>
+</div></section>
+
+<style>
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.role{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.role h3{font-size:20px;margin-bottom:10px}
+.role ul{margin:0;padding-left:1.1em}.role li{margin:4px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.done{background:var(--green);color:#fff}.doing{background:var(--yellow);color:#17181a}.next{border:1px solid var(--soft);color:var(--soft)}
+@media(max-width:900px){.roles{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="role" style="background:var(--panel)"><div class="wrap">
+  <h2>내 담당</h2>
+  <p class="lead" style="margin-top:12px">각 기능의 서버 판정은 기능 담당자가 맡고, 저는 두 플레이어가 함께 보는 공용 진행 상태와 기능 사이의 연결, 두 PC 통합 테스트를 맡습니다.</p>
+  <div class="roles">
+    <div class="role"><h3>접속과 세션</h3><ul>
+      <li>Steam 로비 생성, 친구 초대, 초대 수락 시 참가<span class="tag done">완료</span></li>
+      <li>로비 역할 선택과 준비 상태<span class="tag done">완료</span></li>
+      <li>두 PC 초대 수락 테스트<span class="tag doing">진행 중</span></li>
+      <li>텍스트 채팅<span class="tag next">예정</span></li>
+    </ul></div>
+    <div class="role"><h3>공용 진행 상태</h3><ul>
+      <li>역할별 캐릭터 스폰<span class="tag done">완료</span></li>
+      <li>지역 복구 서버 확정과 양쪽 공유<span class="tag done">완료</span></li>
+      <li>몬스터 스폰과 활성화<span class="tag next">예정</span></li>
+      <li>재시작, 최종 보스 입장, 엔딩 연결<span class="tag next">예정</span></li>
+    </ul></div>
+    <div class="role"><h3>공용 기반</h3><ul>
+      <li>10색 정의와 보색·피해 배율 계산<span class="tag done">완료</span></li>
+      <li>프로젝트 설정에서 레벨·캐릭터 지정<span class="tag done">완료</span></li>
+      <li>저장 데이터 구조 (Steam ID별)<span class="tag next">예정</span></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<style>
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:center;padding-block:36px;border-top:1px solid var(--line)}
+.feat:first-of-type{border-top:0}
+.feat p{color:var(--soft)}
+.feat .k{font-weight:700;color:var(--ink)}
+.wheelfig{max-width:440px;width:100%;margin-inline:auto;aspect-ratio:1}
+.wheelfig svg{width:100%;height:100%;display:block}
+.wheelfig text{font-family:"Noto Sans KR";font-weight:700}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pick button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0}
+.pick button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+pre.code{background:light-dark(#1d1e22,#0f1013);color:#e8e6e1;border-radius:10px;padding:16px;margin:12px 0 0;line-height:1.5;overflow-x:auto}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.flow li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.flow b{font-size:14px}
+.bits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bits div{border-radius:10px;padding:14px;color:#fff;font-weight:700}
+.bits code{display:block;font-size:22px;margin-top:6px}
+@media(max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="work"><div class="wrap">
+  <h2>구현한 것</h2>
+
+  <div class="feat">
+    <div>
+      <h3>색상환 하나로 끝내는 보색 계산</h3>
+      <p style="margin-top:10px">기획서의 보색 다섯 쌍을 정리하다가, 10색을 색상환 순서로 놓으면 <span class="k">정반대(5칸 차이)가 정확히 보색</span>이 된다는 걸 발견했습니다. 그래서 피해 배율을 표 대신 칸 차이 계산 하나로 만들었습니다. 5칸이면 2배, 4·6칸이면 1.5배, 같은 색이면 0.5배, 무색은 항상 1배입니다.</p>
+      <p>캐릭터(피해 계산), AI(몬스터 색), NPC(보색 퀴즈)가 같은 함수를 블루프린트에서도 씁니다.</p>
+      <pre class="code"><code>const int32 Distance = (AttackIndex - TargetIndex + WheelSize) % WheelSize;
+if (Distance == 0) return Same;              // 0.5
+if (Distance == WheelSize / 2) return Complementary;  // 2.0
+if (Distance == 4 || Distance == 6) return NearComplementary; // 1.5
+return Normal;                               // 1.0</code></pre>
+    </div>
+    <div>
+      <div class="wheelfig"><svg id="wheel" viewBox="0 0 440 440" role="img" aria-label="공격 색 기준 10색 피해 배율"></svg></div>
+      <p style="text-align:center;margin:8px 0 0">공격 색을 골라보세요</p>
+      <div class="pick" id="pick" style="justify-content:center"></div>
+    </div>
+  </div>
+
+  <div class="feat">
+    <div>
+      <h3>서버가 심판하는 로비</h3>
+      <p style="margin-top:10px">리케(근거리)와 세케(원거리) 중 역할을 고를 때, 클라이언트는 <span class="k">요청만</span> 보내고 서버의 GameMode가 판정합니다. 같은 역할은 고를 수 없고, 역할을 고른 사람만 준비할 수 있으며, 둘 다 준비되면 호스트만 시작할 수 있습니다.</p>
+      <p>고른 역할은 PlayerState에 담아 Seamless Travel로 게임 레벨까지 넘기고, 인게임 GameMode가 역할에 맞는 캐릭터를 역할별 시작 위치에 스폰합니다.</p>
+    </div>
+    <ol class="flow">
+      <li><b>UI 버튼</b><span><code>RequestSelectRole(세케)</code> 호출</span></li>
+      <li><b>Server RPC</b><span>Reliable RPC로 서버의 같은 컨트롤러에 전달</span></li>
+      <li><b>GameMode 판정</b><span>이미 고른 역할이면 거절, 통과하면 역할 변경과 준비 해제</span></li>
+      <li><b>복제</b><span>PlayerState 값이 양쪽 PC로 복제, <code>OnRep</code>에서 UI 갱신. 호스트는 OnRep이 자동으로 불리지 않아 직접 호출</span></li>
+    </ol>
+  </div>
+
+  <div class="feat">
+    <div>
+      <h3>지역 복구 상태는 비트 하나씩</h3>
+      <p style="margin-top:10px">초원·설원·사막의 복구 여부를 bool 세 개 대신 <span class="k">숫자 하나의 비트</span>로 저장해 GameState에서 복제합니다. 지역이 늘어도 변수를 추가할 필요가 없고, <code>OnRep</code>에 이전 값이 함께 들어와 새로 복구된 지역만 골라 이벤트를 보냅니다.</p>
+      <p>늦게 접속한 플레이어도 첫 복제 때 이미 복구된 지역 이벤트를 받으므로, 레벨 연출과 보상 쪽은 <code>OnRegionRestored</code> 하나만 연결하면 됩니다.</p>
+    </div>
+    <div class="bits">
+      <div style="background:var(--green)">초원<code>001</code></div>
+      <div style="background:var(--blue)">설원<code>010</code></div>
+      <div style="background:#b8901a">사막<code>100</code></div>
+    </div>
+  </div>
+
+  <div class="feat">
+    <div>
+      <h3>Steam 초대로 들어오는 2인 세션</h3>
+      <p style="margin-top:10px">세션 관리를 GameInstance 서브시스템으로 만들어 레벨이 바뀌어도 유지되게 했습니다. Steam 요청은 바로 끝나지 않으므로 모든 기능을 <span class="k">요청 → 콜백 → 다음 단계</span> 패턴으로 짜고, 기존 세션을 정리해야 할 때는 "정리 후 할 일"을 저장해 두었다가 이어서 실행합니다.</p>
+      <p>Steam Sockets를 써서 포트포워딩 없이 접속되며, 에디터 테스트에서는 Steam 없이도 LAN으로 동작합니다.</p>
+    </div>
+    <ol class="flow">
+      <li><b>호스트</b><span>CreateLobby → Steam 로비 생성 → 로비 레벨을 리슨 서버로 열기</span></li>
+      <li><b>초대</b><span>ShowInviteUI → Steam 오버레이 친구 초대 창</span></li>
+      <li><b>게스트</b><span>초대 수락 콜백 → JoinSession → 호스트 주소로 ClientTravel</span></li>
+    </ol>
+  </div>
+</div></section>
+
+<style>
+.issues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.issue{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px}
+.issue h3{font-size:19px;margin-bottom:10px}
+.issue dl{margin:0;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+.issue dt{color:var(--soft);font-weight:700}.issue dd{margin:0}
+@media(max-width:820px){.issues{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="trouble" style="background:var(--panel)"><div class="wrap">
+  <h2>문제 해결 기록</h2>
+  <p class="lead" style="margin-top:12px">로그를 직접 읽고 원인을 좁혀간 과정입니다.</p>
+  <div class="issues">
+    <div class="issue"><h3>설정을 바꿨는데 컴파일러가 그대로</h3><dl>
+      <dt>증상</dt><dd>MSVC 14.52를 지정해도 VS 2022의 14.38로 빌드되어 C7539 오류</dd>
+      <dt>원인</dt><dd>컴파일러와 툴체인이 따로 선택되고, 예전 빌드의 Makefile 캐시가 재사용됨</dd>
+      <dt>해결</dt><dd>툴체인 버전까지 명시하고 프로젝트만 다시 빌드해 캐시 갱신</dd>
+    </dl></div>
+    <div class="issue"><h3>빌드 도구가 시작 전에 종료</h3><dl>
+      <dt>증상</dt><dd>오류 목록은 비어 있는데 빌드 실패</dd>
+      <dt>원인</dt><dd>설정 XML의 루트 요소 중복, 이어서 git 작업 파일 추적 단계의 예외</dd>
+      <dt>해결</dt><dd>UBT 로그를 직접 읽어 XML 구조를 고치고 해당 기능을 끔</dd>
+    </dl></div>
+    <div class="issue"><h3>한글 주석 하나로 빌드 실패</h3><dl>
+      <dt>증상</dt><dd>UE_LOG에서 "형식 지정자가 없다"는 C2338, 에디터 enum 이름 깨짐</dd>
+      <dt>원인</dt><dd>소스 파일이 CP949로 저장되어 한글 바이트가 <code>%s</code>까지 망가뜨림</dd>
+      <dt>해결</dt><dd>UTF-8(BOM)으로 변환하고 <code>.editorconfig</code>로 팀 전체 재발 방지</dd>
+    </dl></div>
+    <div class="issue"><h3>이름 하나가 엔진과 충돌</h3><dl>
+      <dt>증상</dt><dd>UHT 오류: shadowing is not allowed</dd>
+      <dt>원인</dt><dd>변수·인자 이름 <code>Role</code>이 AActor의 멤버와 겹침</dd>
+      <dt>해결</dt><dd><code>PlayerRole</code>, <code>CheckRole</code>로 바꾸고 부모 멤버 이름을 피하는 규칙 정리</dd>
+    </dl></div>
+  </div>
+</div></section>
+
+<style>
+.timeline{list-style:none;margin:24px 0 0;padding:0}
+.timeline>li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px 28px;padding:20px 0;border-top:2px solid var(--ink)}
+.timeline time{font-family:"Black Han Sans";font-size:26px;line-height:1.1;white-space:nowrap}
+.timeline time small{display:block;font-family:"Noto Sans KR";font-size:14px;color:var(--soft)}
+.timeline ul{margin:0;padding-left:1.1em}.timeline li li{margin:4px 0}
+.timeline .nextday{color:var(--soft)}
+@media(max-width:600px){.timeline>li{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style>
+<section class="band" id="log"><div class="wrap">
+  <h2>개발 일지</h2>
+  <ol class="timeline">
+    <li>
+      <time datetime="2026-12-09">12월 9일<small>1일차</small></time>
+      <ul>
+        <li>빌드 환경 정리: MSVC 14.52 지정, 소스 인코딩 UTF-8 통일</li>
+        <li>10색 정의와 보색·피해 배율 계산 라이브러리</li>
+        <li>Steam 연동: 로비 생성, 친구 초대, 초대 수락 시 참가</li>
+        <li>로비 역할 선택·준비·시작과 레벨 이동 시 역할 유지</li>
+        <li>인게임 GameMode: 역할별 스폰, 지역 복구 서버 확정과 양쪽 공유 (첫 구현 목표 달성)</li>
+        <li>develop 브랜치에 PR 머지</li>
+      </ul>
+    </li>
+    <li class="nextday">
+      <time>다음 목표<small>예정</small></time>
+      <ul>
+        <li>두 PC로 Steam 초대 수락과 레벨 이동 테스트</li>
+        <li>텍스트 채팅</li>
+        <li>레벨·캐릭터·AI 파트와 지역 구조, 사망·보스 처치 알림 방식 합의</li>
+      </ul>
+    </li>
+  </ol>
+</div></section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.team div{border-top:2px solid var(--ink);padding-top:12px}
+.team h3{font-size:19px;margin-bottom:6px}
+.team p{color:var(--soft)}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;color:var(--soft);font-size:15px}
+.stripe{display:flex;height:10px}.stripe i{flex:1}
+@media(max-width:820px){.team{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="team" style="background:var(--panel)"><div class="wrap">
+  <h2>협업 방식</h2>
+  <div class="team">
+    <div><h3>브랜치와 PR</h3><p>개인 브랜치에서 작업하고, develop을 먼저 받아 확인한 뒤 PR로 머지합니다. 충돌은 머지하는 사람이 해결합니다.</p></div>
+    <div><h3>공용 API부터 공개</h3><p>다른 파트가 기다리는 색 정의와 이벤트를 먼저 만들고, 함수와 이벤트 목록을 정리해 팀에 공유합니다.</p></div>
+    <div><h3>팀 규칙</h3><p>클래스 접두어 TT, 한국어 주석, Allman 괄호, 이모지 커밋 규칙을 따르고, 인코딩 같은 공통 문제는 설정 파일로 막습니다.</p></div>
+  </div>
+</div></section>
+
+<div class="stripe" id="stripe" aria-hidden="true"></div>
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span>Tintale · 내일배움캠프 Unreal 10기 최종 프로젝트</span>
+  <span>기술: UE 5.8 · C++ · Online Subsystem Steam · Steam Sockets · GAS</span>
+  <span>GitHub <a href="https://github.com/woo3413-jpg">github.com/woo3413-jpg</a></span>
+</div></footer>
+
+<script>
+{
+const C=[["빨강","--red"],["주황","--orange"],["노랑","--yellow"],["연두","--yg"],["초록","--green"],["하늘색","--sky"],["파랑","--blue"],["남색","--indigo"],["보라","--purple"],["분홍","--pink"]];
+const v=n=>`var(${n})`;
+
+/* 풍경: 지역마다 [색, 무채색] 쌍 */
+const R=[{n:"초원",c:"--green",bit:0},{n:"설원",c:"--blue",bit:1},{n:"사막",c:"--yellow",bit:2}];
+const land=document.getElementById("land");
+const P=[
+ {r:0,d:"M0 260 C120 200 240 230 420 250 L420 400 L0 400Z",c:"#7fc46a",g:2},
+ {r:0,d:"M0 320 C140 270 300 300 430 300 L430 400 L0 400Z",c:"#2fa35a",g:1},
+ {r:1,d:"M400 300 L520 140 L640 300Z",c:"#9db8ea",g:2},
+ {r:1,d:"M520 300 L660 110 L800 300Z",c:"#6f93df",g:2},
+ {r:1,d:"M520 140 L548 178 L532 172 L520 188 L506 170 L492 176Z",c:"#ffffff",g:0},
+ {r:1,d:"M660 110 L692 154 L674 148 L660 166 L645 146 L628 154Z",c:"#ffffff",g:0},
+ {r:1,d:"M400 310 C520 290 680 300 800 300 L800 400 L400 400Z",c:"#e9f1fb",g:1},
+ {r:2,d:"M800 300 C900 240 1000 250 1200 280 L1200 400 L800 400Z",c:"#f2c230",g:2},
+ {r:2,d:"M780 340 C900 300 1060 320 1200 330 L1200 400 L780 400Z",c:"#e0a52a",g:1}
+];
+const trees=[60,110,170,250,330].map((x,i)=>({r:0,x,y:262-(i%2)*14,s:18+(i%3)*5}));
+function drawLand(on){
+  const g=[v("--grey"),v("--grey2"),v("--grey3")];
+  let h=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v("--grey3")}"/><stop offset="1" stop-color="${v("--grey")}"/></linearGradient></defs><rect width="1200" height="400" fill="url(#sk)"/>`;
+  h+=`<circle cx="1060" cy="90" r="44" fill="${on[2]?"#ffe07a":g[0]}"/>`;
+  P.forEach(p=>{h+=`<path d="${p.d}" fill="${on[p.r]?p.c:g[p.g]}"/>`});
+  trees.forEach(t=>{h+=`<rect x="${t.x-3}" y="${t.y}" width="6" height="${t.s}" fill="${on[0]?"#6b4a2b":g[2]}"/><circle cx="${t.x}" cy="${t.y-t.s*.4}" r="${t.s}" fill="${on[0]?"#1f8a49":g[1]}"/>`});
+  h+=`<path d="M1010 300 v-46 m0 16 h-14 v-14 m14 26 h14 v-18" stroke="${on[2]?"#3f8f4a":g[2]}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
+  land.innerHTML=h;
+}
+
+/* 복구 데모 상태: 실제 구현처럼 비트 마스크 하나 */
+let mask=1,busy=false,timers=[];
+const host=[1,0,0],guest=[1,0,0];
+const rb=document.getElementById("rbtns"),log=document.getElementById("netlog");
+function dots(el,arr){el.innerHTML=R.map((r,i)=>`<span style="background:${arr[i]?v(r.c):""};color:${arr[i]?"#fff":""}">${r.n}</span>`).join("")}
+function render(){
+  rb.innerHTML=R.map((r,i)=>{const on=(mask>>i)&1;return `<button type="button" class="rbtn" data-i="${i}" aria-pressed="${on?"true":"false"}"><i style="background:${on?v(r.c):""}"></i>${r.n} ${on?"복구됨":"복구 요청"}</button>`}).join("");
+  dots(document.getElementById("hostDots"),host);dots(document.getElementById("guestDots"),guest);
+  drawLand(guest.map(Boolean));
+}
+function say(who,t){const li=document.createElement("li");li.innerHTML=`<em></em><span></span>`;li.children[0].textContent=who;li.children[1].textContent=t;log.appendChild(li);while(log.children.length>5)log.removeChild(log.firstChild)}
+rb.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||busy)return;const i=+b.dataset.i;
+  say("게스트",`${R[i].n} 복구 요청 (Server RPC)`);
+  if((mask>>i)&1){say("서버","이미 복구된 지역이라 무시");return}
+  busy=true;
+  timers.push(setTimeout(()=>{mask|=1<<i;host[i]=1;say("서버",`TryRestoreRegion 확정, 비트 ${mask.toString(2).padStart(3,"0")}`);render()},650));
+  timers.push(setTimeout(()=>{guest[i]=1;say("게스트",`OnRep 도착, OnRegionRestored(${R[i].n})`);busy=false;render()},1400));
+});
+document.getElementById("reset").addEventListener("click",()=>{timers.forEach(clearTimeout);timers=[];busy=false;mask=1;host.splice(0,3,1,0,0);guest.splice(0,3,1,0,0);log.innerHTML="";say("서버","초원만 복구된 상태로 시작");render()});
+
+/* 보색 휠 */
+const wheel=document.getElementById("wheel"),pick=document.getElementById("pick");
+let atk=4;
+function mult(a,t){const d=(a-t+10)%10;return d===0?0.5:d===5?2:(d===4||d===6)?1.5:1}
+function drawWheel(){
+  const cx=220,cy=220,r1=96,r2=150,lr=184;let h="";
+  C.forEach((c,i)=>{
+    const a0=(i*36-108)*Math.PI/180,a1=((i+1)*36-108)*Math.PI/180,am=(a0+a1)/2;
+    const pt=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cy+r*Math.sin(a)).toFixed(1)}`;
+    const m=mult(atk,i),hi=m!==1;
+    h+=`<path d="M${pt(r1,a0)} L${pt(r2,a0)} A${r2} ${r2} 0 0 1 ${pt(r2,a1)} L${pt(r1,a1)} A${r1} ${r1} 0 0 0 ${pt(r1,a0)}Z" fill="${v(c[1])}" opacity="${i===atk||hi?1:.35}" stroke="${v("--bg")}" stroke-width="3"/>`;
+    const lx=cx+lr*Math.cos(am),ly=cy+lr*Math.sin(am);
+    h+=`<text x="${lx.toFixed(1)}" y="${(ly-2).toFixed(1)}" text-anchor="middle" font-size="15" fill="${v("--ink")}">${c[0]}</text>`;
+    h+=`<text x="${lx.toFixed(1)}" y="${(ly+16).toFixed(1)}" text-anchor="middle" font-size="15" fill="${hi?v("--ink"):v("--soft")}" font-family="JetBrains Mono">${m}×</text>`;
+  });
+  h+=`<circle cx="${cx}" cy="${cy}" r="${r1-10}" fill="${v(C[atk][1])}"/><text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="15" fill="#fff">공격 색</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="22" fill="#fff">${C[atk][0]}</text>`;
+  wheel.innerHTML=h;
+  pick.innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-label="${c[0]}" aria-pressed="${i===atk}" style="background:${v(c[1])}"></button>`).join("");
+}
+pick.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;atk=+b.dataset.i;drawWheel();pick.querySelector(`[data-i="${atk}"]`).focus()});
+
+document.getElementById("stripe").innerHTML=C.map(c=>`<i style="background:var(${c[1]})"></i>`).join("");
+say("서버","초원만 복구된 상태로 시작");
+render();drawWheel();
+const mo=new MutationObserver(()=>{render();drawWheel()});mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener&&mq.addEventListener("change",()=>{render();drawWheel()});
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tintale 개발 포트폴리오</title>
+<meta name="claude:search" content="언리얼 엔진 5 협동 RPG Tintale의 네트워크·게임모드 개발 포트폴리오 페이지. 색을 잃은 회색 풍경에 지역별 색이 돌아오는 그림과 서버 확정 흐름을 직접 눌러보는 데모, 10색 보색 휠, 구현 내용과 문제 해결 기록, 개발 일지를 담았다. 게임 개발자 이력서용 프로젝트 소개 사이트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday 개발자 포트폴리오, 차분하지만 개성 있게
+   IDEA 색을 잃은 세계: 페이지는 무채색이고, 구현된 것만 색을 되찾는다
+   PICTURE 초원·설원·사막 풍경. 초원만 복구되어 있고 눌러서 서버 확정 흐름을 재생
+   COLOUR 돌 회색 바탕, 먹색 글씨, 팔레트 10색은 '복구된 것'에만
+   TYPE Black Han Sans 제목 + Noto Sans KR 본문 + JetBrains Mono 코드
+   LAYOUT 노트북: 제목 위, 풍경 전체 폭, 그 아래 두 화면 데모 / 폰: 제목, 풍경, 버튼 순서 */
+:root{color-scheme:light dark;--bg:light-dark(#e7e6e2,#16171a);--panel:light-dark(#f4f3f0,#1f2024);--ink:light-dark(#17181a,#ecebe7);--soft:light-dark(#5b5d62,#a3a5ab);--line:light-dark(#cfcdc7,#34363c);--grey:light-dark(#b9b8b3,#4a4c52);--grey2:light-dark(#a3a29c,#3c3e44);--grey3:light-dark(#8e8d87,#33353a);--red:#e5383b;--orange:#f4842a;--yellow:#f2c230;--yg:#8fcb3f;--green:#2fa35a;--sky:#43b0e6;--blue:#2f62d8;--indigo:#33379a;--purple:#8a4fc9;--pink:#ee6fa2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
 h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
