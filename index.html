@@ -14,8 +14,8 @@
    COLOUR 돌 회색 바탕, 먹색 글씨, 팔레트 10색은 '복구된 것'에만
    TYPE Black Han Sans 제목 + Noto Sans KR 본문 + JetBrains Mono 코드
    LAYOUT 노트북: 제목 위, 풍경 전체 폭, 그 아래 두 화면 데모 / 폰: 제목, 풍경, 버튼 순서 */
-:root{color-scheme:light dark;--bg:light-dark(#e7e6e2,#16171a);--panel:light-dark(#f4f3f0,#1f2024);--ink:light-dark(#17181a,#ecebe7);--soft:light-dark(#5b5d62,#a3a5ab);--line:light-dark(#cfcdc7,#34363c);--grey:light-dark(#b9b8b3,#4a4c52);--grey2:light-dark(#a3a29c,#3c3e44);--grey3:light-dark(#8e8d87,#33353a);--red:#e5383b;--orange:#f4842a;--yellow:#f2c230;--yg:#8fcb3f;--green:#2fa35a;--sky:#43b0e6;--blue:#2f62d8;--indigo:#33379a;--purple:#8a4fc9;--pink:#ee6fa2}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fbfbf9;--panel:#f1f1ee;--ink:#17181a;--soft:#585a5f;--line:#dedcd6;--grey:#d3d2cd;--grey2:#c2c1bb;--grey3:#b1b0aa;--red:#e5383b;--orange:#f4842a;--yellow:#f2c230;--yg:#8fcb3f;--green:#2fa35a;--sky:#43b0e6;--blue:#2f62d8;--indigo:#33379a;--purple:#8a4fc9;--pink:#ee6fa2}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
@@ -63,11 +63,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
 </style>
 <section class="band hero" id="top"><div class="wrap">
   <div class="top">
-    <h1>색을 되찾는 2인 협동 RPG, Tintale<small>네트워크 · 게임모드 담당 장태우의 개발 기록</small></h1>
+    <h1>색을 되찾는 2인 협동 RPG, Tintale<small>팀장 · 네트워크 · 게임모드 담당 장태우의 개발 기록</small></h1>
     <dl class="facts">
       <div><dt>엔진</dt><dd>Unreal Engine 5.8</dd></div>
       <div><dt>언어</dt><dd>C++ · 블루프린트</dd></div>
-      <div><dt>팀 · 기간</dt><dd>9인 · 약 8주</dd></div>
+      <div><dt>팀 · 기간</dt><dd>9인 (팀장) · 약 8주</dd></div>
       <div><dt>네트워크</dt><dd>리슨 서버 · Steam</dd></div>
     </dl>
   </div>
@@ -133,18 +133,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
 </div></section>
 
 <style>
-.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
 .role{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
 .role h3{font-size:20px;margin-bottom:10px}
 .role ul{margin:0;padding-left:1.1em}.role li{margin:4px 0}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .done{background:var(--green);color:#fff}.doing{background:var(--yellow);color:#17181a}.next{border:1px solid var(--soft);color:var(--soft)}
-@media(max-width:900px){.roles{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.roles{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="role" style="background:var(--panel)"><div class="wrap">
   <h2>내 담당</h2>
-  <p class="lead" style="margin-top:12px">각 기능의 서버 판정은 기능 담당자가 맡고, 저는 두 플레이어가 함께 보는 공용 진행 상태와 기능 사이의 연결, 두 PC 통합 테스트를 맡습니다.</p>
+  <p class="lead" style="margin-top:12px">팀장으로서 팀 운영과 기능 사이의 연결을 맡고, 개발에서는 두 플레이어가 함께 보는 공용 진행 상태와 두 PC 통합 테스트를 담당합니다. 각 기능의 서버 판정은 기능 담당자가 맡습니다.</p>
   <div class="roles">
+    <div class="role"><h3>팀 운영 (팀장)</h3><ul>
+      <li>develop 초기 구조 정리와 첫 PR 머지<span class="tag done">완료</span></li>
+      <li>다른 파트에 공용 API 목록 공유, 연결 방식 합의 요청<span class="tag doing">진행 중</span></li>
+      <li>Steam 출시 준비 항목 정리 (Steamworks 일정, 에셋 라이선스)<span class="tag doing">진행 중</span></li>
+      <li>두 PC 통합 테스트 운영<span class="tag next">예정</span></li>
+    </ul></div>
     <div class="role"><h3>접속과 세션</h3><ul>
       <li>Steam 로비 생성, 친구 초대, 초대 수락 시 참가<span class="tag done">완료</span></li>
       <li>로비 역할 선택과 준비 상태<span class="tag done">완료</span></li>
@@ -176,7 +182,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pick button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0}
 .pick button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
-pre.code{background:light-dark(#1d1e22,#0f1013);color:#e8e6e1;border-radius:10px;padding:16px;margin:12px 0 0;line-height:1.5;overflow-x:auto}
+pre.code{background:#1d1e22;color:#e8e6e1;border-radius:10px;padding:16px;margin:12px 0 0;line-height:1.5;overflow-x:auto}
 .flow{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .flow li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
 .flow b{font-size:14px}
@@ -279,6 +285,16 @@ return Normal;                               // 1.0</code></pre>
       <dt>원인</dt><dd>변수·인자 이름 <code>Role</code>이 AActor의 멤버와 겹침</dd>
       <dt>해결</dt><dd><code>PlayerRole</code>, <code>CheckRole</code>로 바꾸고 부모 멤버 이름을 피하는 규칙 정리</dd>
     </dl></div>
+    <div class="issue"><h3>블루프린트에서 레벨을 고를 수 없음</h3><dl>
+      <dt>증상</dt><dd>레벨 인자 핀에 선택 칸이 없고, World 타입 변수도 만들 수 없음</dd>
+      <dt>원인</dt><dd>레벨 경로를 함수 인자로 받는 구조가 블루프린트와 맞지 않음</dd>
+      <dt>해결</dt><dd><code>UDeveloperSettings</code>로 프로젝트 설정 메뉴를 만들어 레벨을 한 번만 지정, 팀 공용 설정으로 공유</dd>
+    </dl></div>
+    <div class="issue"><h3>다른 파트 클래스가 아직 없음</h3><dl>
+      <dt>증상</dt><dd>PlayerController 헤더를 찾지 못해 빌드 실패</dd>
+      <dt>원인</dt><dd>인게임 PlayerController는 플레이어 파트가 작업 중</dd>
+      <dt>해결</dt><dd>컨트롤러가 소유한 PlayerState의 Server RPC로 테스트 요청을 옮겨 서로의 작업이 겹치지 않게 함</dd>
+    </dl></div>
   </div>
 </div></section>
 
@@ -303,6 +319,8 @@ return Normal;                               // 1.0</code></pre>
         <li>로비 역할 선택·준비·시작과 레벨 이동 시 역할 유지</li>
         <li>인게임 GameMode: 역할별 스폰, 지역 복구 서버 확정과 양쪽 공유 (첫 구현 목표 달성)</li>
         <li>develop 브랜치에 PR 머지</li>
+        <li>언리얼 공식 MCP(실험 기능)와 Claude Code 연결: 개인 설정으로만 적용해 팀 파일에 영향 없게 구성</li>
+        <li>프로젝트 포트폴리오 사이트 공개</li>
       </ul>
     </li>
     <li class="nextday">
@@ -317,7 +335,7 @@ return Normal;                               // 1.0</code></pre>
 </div></section>
 
 <style>
-.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
 .team div{border-top:2px solid var(--ink);padding-top:12px}
 .team h3{font-size:19px;margin-bottom:6px}
 .team p{color:var(--soft)}
@@ -331,6 +349,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
   <div class="team">
     <div><h3>브랜치와 PR</h3><p>개인 브랜치에서 작업하고, develop을 먼저 받아 확인한 뒤 PR로 머지합니다. 충돌은 머지하는 사람이 해결합니다.</p></div>
     <div><h3>공용 API부터 공개</h3><p>다른 파트가 기다리는 색 정의와 이벤트를 먼저 만들고, 함수와 이벤트 목록을 정리해 팀에 공유합니다.</p></div>
+    <div><h3>AI 도구는 반복 작업에</h3><p>에디터 반복 작업은 언리얼 MCP로 연결한 Claude Code에 맡기고, 핵심 C++ 코드는 직접 작성하며 이해합니다. MCP 설정은 개인 환경에만 두어 팀 저장소에 올리지 않습니다.</p></div>
     <div><h3>팀 규칙</h3><p>클래스 접두어 TT, 한국어 주석, Allman 괄호, 이모지 커밋 규칙을 따르고, 인코딩 같은 공통 문제는 설정 파일로 막습니다.</p></div>
   </div>
 </div></section>
@@ -338,7 +357,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 <div class="stripe" id="stripe" aria-hidden="true"></div>
 <footer class="band" style="padding-block:28px"><div class="wrap">
   <span>Tintale · 내일배움캠프 Unreal 10기 최종 프로젝트</span>
-  <span>기술: UE 5.8 · C++ · Online Subsystem Steam · Steam Sockets · GAS</span>
+  <span>기술: UE 5.8 · C++ · Online Subsystem Steam · Steam Sockets · GAS · Unreal MCP</span>
   <span>GitHub <a href="https://github.com/woo3413-jpg">github.com/woo3413-jpg</a></span>
 </div></footer>
 
