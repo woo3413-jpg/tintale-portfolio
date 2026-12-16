@@ -151,6 +151,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
       <li>Steam 출시 준비 항목 정리 (Steamworks 일정, 에셋 라이선스)<span class="tag doing">진행 중</span></li>
       <li>UI 파트 로비 연결 후 동작 점검과 버그 수정<span class="tag done">완료</span></li>
       <li>상점 화면과 상점 로직의 담당 범위 조정 (화면만 맡고 판정은 담당 파트에)<span class="tag done">완료</span></li>
+      <li>develop 최신 통합 머지와 충돌 정리<span class="tag done">완료</span></li>
+      <li>흩어진 게임모드·플레이어 컨트롤러 통일 방안 정리<span class="tag doing">진행 중</span></li>
+      <li>테스트용 디버그 도구 (이동 속도, 순간이동, 아이템, 던전 클리어)<span class="tag next">예정</span></li>
       <li>두 PC 통합 테스트 운영<span class="tag next">예정</span></li>
     </ul></div>
     <div class="role"><h3>접속과 세션</h3><ul>
@@ -164,7 +167,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
     <div class="role"><h3>공용 진행 상태</h3><ul>
       <li>역할별 캐릭터 스폰<span class="tag done">완료</span></li>
       <li>지역 복구 서버 확정과 양쪽 공유<span class="tag done">완료</span></li>
-      <li>몬스터 스폰과 활성화<span class="tag next">예정</span></li>
+      <li>필드 몬스터 스포너와 데이터 테이블 기반 스폰 구성<span class="tag done">완료</span></li>
+      <li>두 플레이어 공통 컷신 재생과 건너뛰기 투표<span class="tag doing">진행 중</span></li>
       <li>재시작, 최종 보스 입장, 엔딩 연결<span class="tag next">예정</span></li>
     </ul></div>
     <div class="role"><h3>공용 기반</h3><ul>
@@ -188,6 +192,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
       <li>상점 화면과 NPC 카메라 연출<span class="tag done">완료</span></li>
       <li>NPC 공용 대사창 분리 (상점·대화·퀘스트 공용)<span class="tag doing">진행 중</span></li>
       <li>상점 구매 로직과 화면 연결<span class="tag next">예정</span></li>
+      <li>HUD 체력 하트를 GAS 체력과 연결, 대쉬 쿨타임 칸<span class="tag done">완료</span></li>
     </ul></div>
   </div>
 </div></section>
@@ -328,6 +333,32 @@ Actor->ForEachComponent&lt;UPrimitiveComponent&gt;(false,
       <li><b>닫기</b><span>나가기나 Esc로 카메라·HUD·입력을 원래대로 되돌림</span></li>
     </ol>
   </div>
+
+  <div class="feat">
+    <div>
+      <h3>두 사람이 같은 순간을 보는 컷신</h3>
+      <p style="margin-top:10px">지역을 복구하면 두 플레이어가 같은 컷신을 봐야 합니다. 시퀀스는 각 PC가 자기 화면에서 재생하되, <span class="k">무엇을 언제 시작했는지는 서버가 정해서</span> GameState로 복제합니다. 늦게 들어온 사람은 서버 기준 시작 시각에서 지난 만큼 건너뛰고 재생합니다.</p>
+      <p>시퀀스 안의 "Rike"·"Seke" 자리에 실제 두 플레이어 캐릭터를 끼워 넣어 어떤 역할 조합이든 맞게 나오고, 재생 중에는 입력을 막고 서버에서 피해를 받지 않게 합니다. 건너뛰기는 <span class="k">두 사람 모두 동의해야</span> 됩니다. 한 명만 넘기면 두 화면이 어긋나기 때문입니다.</p>
+    </div>
+    <ol class="flow">
+      <li><b>서버</b><span>PlayCutscene: 시퀀스·번호·서버 시작 시각을 상태로 저장</span></li>
+      <li><b>복제</b><span>OnRep에서 각 PC가 지난 시간만큼 앞으로 가서 재생</span></li>
+      <li><b>건너뛰기</b><span>PlayerState의 Server RPC로 투표, "1/2" 표시, 전원 동의 시 종료</span></li>
+      <li><b>종료</b><span>끝은 서버가 정하고, 끝남 이벤트로 다음 진행(지역 복구 등)에 연결</span></li>
+    </ol>
+  </div>
+
+  <div class="feat">
+    <div>
+      <h3>GAS 체력을 하트로 보여 주는 HUD</h3>
+      <p style="margin-top:10px">체력은 PlayerState의 Ability System에 있어서, HUD가 <span class="k">속성 변경 이벤트를 구독</span>해 바뀔 때만 다시 그립니다. 내 체력과 동료 체력을 같이 보여 주고, 동료가 나중에 접속해도 0.5초마다 찾아서 연결합니다.</p>
+      <p>하트 하나가 체력 20이고, 남은 비율만큼 빨간 하트를 잘라서 그려 반 칸도 표현합니다. 대쉬 쿨타임은 쿨타임 태그가 붙은 효과의 남은 시간을 읽어 칸이 아래에서 위로 차오르게 했습니다.</p>
+    </div>
+    <ol class="flow">
+      <li><b>체력</b><span>Health·MaxHealth 변경 → 하트 수 = 최대 체력 ÷ 20, 마지막 하트는 비율만큼 잘라 표시</span></li>
+      <li><b>쿨타임</b><span>Cooldown.Ability.Dash 태그 효과의 남은 시간 ÷ 전체 시간</span></li>
+    </ol>
+  </div>
 </div></section>
 
 <style>
@@ -402,6 +433,16 @@ Actor->ForEachComponent&lt;UPrimitiveComponent&gt;(false,
       <dt>원인</dt><dd>PlayerState의 기본 네트워크 갱신 주기가 초당 1회</dd>
       <dt>해결</dt><dd>역할·준비 상태가 바뀔 때 <code>ForceNetUpdate()</code>로 즉시 복제</dd>
     </dl></div>
+    <div class="issue"><h3>최신 develop 머지 후 빌드 실패</h3><dl>
+      <dt>증상</dt><dd>머지 직후 인벤토리 위젯에서 C2039 "멤버가 아니다" 오류</dd>
+      <dt>원인</dt><dd>인벤토리 담당 파트가 팔레트·회복약 변경 이벤트를 없애고 <code>OnInventoryChanged</code> 하나로 합침</dd>
+      <dt>해결</dt><dd>우리 위젯이 통합 이벤트 하나만 구독하도록 바꾸고, 다른 파트 코드는 건드리지 않음</dd>
+    </dl></div>
+    <div class="issue"><h3>위젯 에셋 머지 충돌</h3><dl>
+      <dt>증상</dt><dd>develop을 받으니 HUD·인벤토리 위젯 두 파일이 충돌, 다시 시도하자 "unable to unlink"로 머지 중단</dd>
+      <dt>원인</dt><dd>uasset은 바이너리라 git이 합치지 못함. 중단은 열려 있던 에디터가 파일을 잡고 있었기 때문</dd>
+      <dt>해결</dt><dd>세 버전 안의 위젯·함수 이름을 비교해 상대 쪽은 편집기 상태와 썸네일만 바뀐 것을 확인하고 우리 버전 유지, 에디터를 닫고 다시 머지</dd>
+    </dl></div>
   </div>
 </div></section>
 
@@ -462,13 +503,23 @@ Actor->ForEachComponent&lt;UPrimitiveComponent&gt;(false,
         <li>NPC 공용 대사창 분리 작업 (빌드 완료, 게임 내 확인 전)</li>
       </ul>
     </li>
+    <li>
+      <time datetime="2026-12-15">12월 15일<small>5일차</small></time>
+      <ul>
+        <li>필드 몬스터 스포너 추가, 몬스터 수치·스폰 구성을 데이터 테이블로 관리</li>
+        <li>두 플레이어가 함께 보는 공통 컷신 재생과 건너뛰기 투표 (투표는 게임 내 확인 전)</li>
+        <li>HUD 체력을 GAS 체력과 연결해 하트로 표시, 대쉬 쿨타임 칸 추가</li>
+        <li>최신 develop 두 차례 머지, 빌드 오류와 위젯 충돌 정리</li>
+        <li>팀 게임모드·플레이어 컨트롤러 사용 현황 조사 (던전 맵에서 GAS가 빠진 설정 발견)</li>
+      </ul>
+    </li>
     <li class="nextday">
       <time>다음 목표<small>예정</small></time>
       <ul>
-        <li>대사창·상점 화면 게임 내 확인 후 반영</li>
-        <li>상점 담당 파트의 구매 로직과 화면 연결</li>
+        <li>테스트용 디버그 도구 (이동 속도, 순간이동, 아이템 획득, 던전 클리어)</li>
+        <li>게임모드·플레이어 컨트롤러 통일</li>
+        <li>몬스터 피격이 GAS 체력에 반영되도록 플레이어 파트와 연결</li>
         <li>두 PC로 Steam 로비와 레벨 이동 테스트</li>
-        <li>몬스터 스폰과 활성화</li>
       </ul>
     </li>
   </ol>
