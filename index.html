@@ -152,16 +152,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
       <li>UI 파트 로비 연결 후 동작 점검과 버그 수정<span class="tag done">완료</span></li>
       <li>상점 화면과 상점 로직의 담당 범위 조정 (화면만 맡고 판정은 담당 파트에)<span class="tag done">완료</span></li>
       <li>develop 최신 통합 머지와 충돌 정리<span class="tag done">완료</span></li>
-      <li>흩어진 게임모드·플레이어 컨트롤러 통일 방안 정리<span class="tag doing">진행 중</span></li>
+      <li>흩어진 게임모드를 하나로 통일 (오픈월드·던전 전 맵 공용 게임모드)<span class="tag done">완료</span></li>
       <li>테스트용 디버그 도구 (이동 속도, 순간이동, 아이템, 던전 클리어)<span class="tag done">완료</span></li>
-      <li>두 PC 통합 테스트 운영<span class="tag next">예정</span></li>
+      <li>develop에서 팀원 작업을 MVP 흐름으로 연결<span class="tag done">완료</span></li>
+      <li>두 PC 통합 테스트 운영 (Steam 2인 MVP 흐름 확인)<span class="tag done">완료</span></li>
     </ul></div>
     <div class="role"><h3>접속과 세션</h3><ul>
       <li>Steam 로비 생성, 친구 초대, 초대 수락 시 참가<span class="tag done">완료</span></li>
       <li>로비 역할 선택과 준비 상태<span class="tag done">완료</span></li>
       <li>메인 메뉴·로비 UI를 스팀 세션과 연결<span class="tag done">완료</span></li>
       <li>로비 화살표 방향·퇴장 표시·반영 지연 수정<span class="tag done">완료</span></li>
-      <li>두 PC 초대 수락 테스트<span class="tag doing">진행 중</span></li>
+      <li>두 PC 초대 수락 테스트<span class="tag done">완료</span></li>
+      <li>접속 끊김·레벨 이동 실패 원인을 화면과 로그에 표시<span class="tag done">완료</span></li>
       <li>텍스트 채팅<span class="tag next">예정</span></li>
     </ul></div>
     <div class="role"><h3>공용 진행 상태</h3><ul>
@@ -169,7 +171,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset
       <li>지역 복구 서버 확정과 양쪽 공유<span class="tag done">완료</span></li>
       <li>필드 몬스터 스포너와 데이터 테이블 기반 스폰 구성<span class="tag done">완료</span></li>
       <li>지역 색 복구 흐름 (공용 색 게이지, 흑백 지역, 복구 컷신, 몬스터·NPC 잠금)<span class="tag done">완료</span></li>
-      <li>두 플레이어 공통 컷신 재생과 건너뛰기 투표<span class="tag doing">진행 중</span></li>
+      <li>두 플레이어 공통 컷신 재생과 건너뛰기 투표<span class="tag done">완료</span></li>
       <li>재시작, 최종 보스 입장, 엔딩 연결<span class="tag next">예정</span></li>
     </ul></div>
     <div class="role"><h3>공용 기반</h3><ul>
@@ -471,6 +473,11 @@ Actor->ForEachComponent&lt;UPrimitiveComponent&gt;(false,
       <dt>원인</dt><dd>uasset은 바이너리라 git이 합치지 못함. 중단은 열려 있던 에디터가 파일을 잡고 있었기 때문</dd>
       <dt>해결</dt><dd>세 버전 안의 위젯·함수 이름을 비교해 상대 쪽은 편집기 상태와 썸네일만 바뀐 것을 확인하고 우리 버전 유지, 에디터를 닫고 다시 머지</dd>
     </dl></div>
+    <div class="issue"><h3>Steam에서만 보스맵 이동 때 튕김</h3><dl>
+      <dt>증상</dt><dd>Steam 초대로 2인 플레이 중 보스맵으로 이동하면 호스트만 넘어가고 게스트는 메인 메뉴로 돌아감. PIE에서는 정상</dd>
+      <dt>원인</dt><dd>엔진은 접속이 끊기거나 이동에 실패하면 기본 맵(메인 메뉴)으로 보내기만 하고 이유는 보여 주지 않음. 이동 코드와 게임모드는 다른 맵과 같아서, 두 PC의 빌드 차이나 무거운 보스맵 로딩을 의심</dd>
+      <dt>해결</dt><dd>develop 최신을 합쳐 두 PC를 같은 빌드로 맞추자 정상 이동. 다시 생겨도 바로 원인을 알 수 있게 <code>OnNetworkFailure</code>·<code>OnTravelFailure</code>를 받아 실패 이유를 화면과 로그에 표시</dd>
+    </dl></div>
   </div>
 </div></section>
 
@@ -553,13 +560,24 @@ Actor->ForEachComponent&lt;UPrimitiveComponent&gt;(false,
         <li>내 작업 브랜치를 develop에 PR로 머지</li>
       </ul>
     </li>
+    <li>
+      <time datetime="2026-12-17">12월 17일<small>7일차</small></time>
+      <ul>
+        <li>MVP 흐름 연결: 오픈월드 → 던전 → 보스 → 지도 상호작용 → 복구 컷신 → 마을</li>
+        <li>게임모드를 하나로 통일하고 오픈월드·던전 전 맵에 적용</li>
+        <li>일반 몬스터에 GAS(체력 속성·팀 태그) 적용, 공용 피해 함수로 공격 10곳 교체</li>
+        <li>복구 컷신 후 시점 복구, 두 사람이 모두 Space를 누르면 건너뛰기</li>
+        <li>Steam 2인 테스트에서 보스맵 이동 시 게스트가 메인 메뉴로 튕기는 문제 조사</li>
+        <li>내 브랜치에 develop 최신(보스 GAS·2인 동기화) 병합, 접속 끊김·이동 실패 원인을 화면과 로그에 표시</li>
+        <li>두 PC Steam 테스트로 MVP 흐름 확인 (레벨 이동, 복구 컷신, 보스 피해)</li>
+      </ul>
+    </li>
     <li class="nextday">
       <time>다음 목표<small>예정</small></time>
       <ul>
-        <li>팀원 작업을 develop에서 MVP 흐름으로 연결 (로비 → 초원 → 던전 → 보스 → 복구 컷신 → 마을)</li>
-        <li>게임모드 하나로 통일</li>
-        <li>플레이어와 몬스터가 서로 피해를 주도록 연결</li>
-        <li>두 PC로 Steam 통합 테스트</li>
+        <li>MVP 발표 (같은 Development 빌드를 두 PC에 배포)</li>
+        <li>내 브랜치 develop PR</li>
+        <li>MVP 후 팀 전체 UE 5.9 전환</li>
       </ul>
     </li>
   </ol>
